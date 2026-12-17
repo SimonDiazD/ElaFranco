@@ -20,15 +20,10 @@ header{height:clamp(130px,17.8svh,200px);position:relative;z-index:5;font-size:1
 .menu i:after{top:auto;bottom:0}
 .menu[aria-expanded=true] i:before{transform:translateY(4.2px) rotate(45deg)}
 .menu[aria-expanded=true] i:after{transform:translateY(-4.2px) rotate(-45deg)}
-.nav{position:relative}
-nav{position:absolute;top:calc(100% + 14px);left:0;width:min(325px,90vw);padding:20px 30px;background:var(--pink);animation:up .35s ease-out;box-shadow:0 14px 32px #50392415}
-nav a,nav button{display:block;font:450 1.42rem/1.3 Bricolage,sans-serif;letter-spacing:-.04em;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #50392445;transition:padding .3s}
-nav button{border:none}
-nav a:hover,nav button:hover{padding-left:8px}
 .contact,.pill,.services a{border:1.2px solid currentColor;border-radius:100px;padding:10px 23px;transition:color .32s,background-color .32s,border .32s}
 .contact{gap:12px}
 .contact:hover,.pill:hover,.services a:hover,.services a[aria-current]{background:var(--ink);color:var(--butter);border-color:var(--ink)}
-.carousel{--w:min(33.2vw,54svh,760px);--offset:calc(30vw - var(--w)*.0);--h:calc(var(--w)*1.25);overflow:hidden;padding-top:1.35svh}
+.carousel{--w:min(33.2vw,54svh,760px);--offset:30vw;--h:calc(var(--w)*1.25);overflow:hidden;padding-top:1.35svh}
 .stage{height:var(--h);position:relative}
 .track{position:absolute;inset:0;touch-action:pan-y pinch-zoom;user-select:none}
 .photo{display:block;position:absolute;top:50%;left:50%;width:var(--w);height:var(--h);margin:calc(var(--h)*-.5) 0 0 calc(var(--w)*-.5);overflow:hidden;background:#edd9be;transition:transform var(--speed),opacity .55s;opacity:0;pointer-events:none;transform:scale(.5)}
@@ -59,21 +54,11 @@ nav a:hover,nav button:hover{padding-left:8px}
 .pause{width:44px;height:44px;margin-left:-10px;margin-right:-14px;border-radius:50%}
 .pause:hover{background:#50392412}
 .services{background:var(--pink);text-align:center;padding:clamp(74px,9vw,170px) 4vw clamp(80px,10vw,200px)}
-h1,h2,.project span{font:430 clamp(3rem,7.8vw,11rem)/1.02 Bricolage,sans-serif;letter-spacing:-.065em}
+h1,h2,.look strong{font:430 clamp(3rem,7.8vw,11rem)/1.02 Bricolage,sans-serif;letter-spacing:-.065em}
 .services em{font:400 1.32em/.85 Pinyon,cursive;letter-spacing:-.039em}
-.services>div{margin-top:5vw;display:flex;gap:18px;justify-content:center}
+.paths{margin-top:5vw;display:flex;gap:18px;justify-content:center}
 .services a,.pill{font-size:clamp(1rem,1.4vw,1.5rem);padding:15px 40px}
 footer{background:var(--ink);color:var(--butter);padding-block:34px}
-.details{text-align:center;padding:5vw 6vw 7vw;animation:up .6s}
-.details>p{max-width:34em;margin:24px auto 5vw;font-size:clamp(1.1rem,1.4vw,1.6rem)}
-.campaigns{display:grid;grid-template-columns:repeat(2,1fr);gap:5vw;max-width:1190px;margin:auto}
-.project{text-align:left}
-.project div{overflow:hidden;aspect-ratio:4/5}
-.project img{width:100%;height:100%;object-fit:cover;transition:transform var(--speed)}
-.project span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(2rem,3.9vw,4rem);margin:19px 0 7px}
-.project i{font:300 .9em/1 Figtree}
-.project small,article small{font-size:1rem}
-.details .note{margin:4rem auto 0;font-size:.94rem}
 dialog{position:fixed;inset:0;margin:auto;padding:0;border:0;color:inherit;background:var(--butter);width:min(970px,92vw);max-width:100%;max-height:92svh;animation:up .35s}
 dialog::backdrop{background:#271909a6}
 dialog.viewer{width:100%;height:100%;max-height:100%;background:transparent;color:var(--butter)}
@@ -82,11 +67,7 @@ dialog.viewer{width:100%;height:100%;max-height:100%;background:transparent;colo
 .viewer .close{background:transparent;color:inherit}
 .zoom{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);touch-action:pan-y pinch-zoom}
 .zoom img{max-width:85vw;max-height:94svh;animation:fade .4s}
-article{display:grid;grid-template-columns:1fr 1fr;align-items:center}
-article img{width:100%;height:100%;object-fit:cover}
-article>div{padding:70px 10%}
 dialog h2{font-size:clamp(2.8rem,4.5vw,4rem);margin:18px 0}
-article p{margin-bottom:32px;font-size:1.15rem}
 .contactDialog{width:min(560px,92vw);text-align:center;background:var(--pink)}
 .contactDialog .close{background:none}
 .contactBody{padding:60px 15px 38px;display:grid;justify-items:center;gap:23px}
@@ -122,19 +103,12 @@ article p{margin-bottom:32px;font-size:1.15rem}
   .services{padding:74px 5vw 80px}
   .services h2{font-size:13.6vw}
   .services em{display:block;font-size:1.5em;margin-top:8px}
-  .services>div{margin-top:50px;flex-direction:column;align-items:center;gap:13px}
+  .paths{margin-top:50px;flex-direction:column;align-items:center;gap:13px}
   .services a{width:min(84%,330px)}
   footer{font-size:.95rem}
   .zoom img{max-width:100vw;max-height:76svh}
   .viewer .direction{top:92%;left:30%}
   .viewer .direction.next{left:70%}
-  .details{padding:38px 6vw 65px}
-  .details>p{margin-bottom:42px}
-  .campaigns,article{grid-template-columns:1fr;gap:40px}
-  article{gap:0}
-  article img{height:45svh;object-position:50% 30%}
-  article>div{padding:30px 7%}
-  .project span{font-size:2.4rem}
 }
 @media(max-width:380px){.menu{font-size:0}.logo{width:92px}.contact{padding:7px 10px}.direction{left:9%}.direction.next{left:91%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

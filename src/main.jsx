@@ -1,8 +1,10 @@
 import React, {useEffect,useLayoutEffect,useState,useRef,lazy,Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
-import {photos,services,email} from './data'
+import {photos,services,email,looks} from './data'
 import {loadPhotos} from './storage'
+import {Reveal,UGC,Creative,Modeling,ReelDetail} from './Portfolios'
 import './style.css'
+import './edition.css'
 const Studio=lazy(()=>import('./Studio'))
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const mod=n=>(n+photos.length)%photos.length
@@ -37,33 +39,34 @@ function Photo({id,large=false,priority=false,side=false}){
 function Mail(){
   return <svg width="20" height="16" viewBox="0 0 22 17" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="1" y="1" width="20" height="15" rx="2.2"/><path d="m2 3 9 6.5L20 3"/></svg>
 }
-function Header({contact,home}){
-  const [open,set]=useState(false)
-  const nav=useRef(),toggle=useRef()
-  useEffect(()=>{
-    const close=e=>{if(!nav.current.contains(e.target))set(false)}
-    const key=e=>{if(e.key==='Escape'){set(false);toggle.current.focus()}}
-    if(!open)return
-    document.addEventListener('pointerdown',close)
-    document.addEventListener('focusin',close)
-    document.addEventListener('keydown',key)
-    return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key);document.removeEventListener('focusin',close)}
-  },[open])
+function Header({contact,home,page,open}){
   return <header>
-    <div className="nav" ref={nav}>
-      <button type="button" className="menu" ref={toggle} aria-expanded={open} onClick={()=>set(!open)}>
-        <i aria-hidden="true"/>{open?'Cerrar':'Menú'}
-      </button>
-      {open&&<nav onClick={()=>set(false)}>
-        <a href="#inicio" onClick={home}>Portafolio</a>
-        <a href="#servicios">Trabajemos juntos</a>
-        {services.map(s=><a key={s.id} href={'#'+s.id}>{s.title}</a>)}
-        <button onClick={contact}>Contacto</button>
-      </nav>}
-    </div>
+    <button className="menu" aria-haspopup="dialog" onClick={()=>open({type:'navigation',page})}><i aria-hidden="true"/>Menú</button>
     <a className="logo" href="#inicio" onClick={home}><img src="/ela-franco.svg" width="142" height="96" alt="Ela Franco"/></a>
-    <button className="contact" onClick={contact}>Contacto <Mail/></button>
+    <button className="contact" onClick={()=>contact()}>Contacto <Mail/></button>
   </header>
+}
+function Navigation({close,contact,page,reset,dismiss}){
+  const links=[{id:'inicio',title:'Portafolio',image:0},...services,{id:'servicios',title:'Trabajemos juntos',image:1}]
+  const [focus,setFocus]=useState(links.find(l=>l.id===page)||links[0])
+  return <>
+    <div className="drawer">
+      <div className="drawer-head"><button className="menu" aria-expanded="true" onClick={dismiss}><i aria-hidden="true"/>Cerrar</button><img src="/ef.svg" alt="Ela Franco" width="60" height="60"/></div>
+      <nav aria-label="Navegación principal">
+        {links.map((l,i)=><a key={l.id} href={'#'+l.id} style={{'--delay':100+i*55+'ms'}} onPointerEnter={()=>setFocus(l)} onFocus={()=>setFocus(l)}
+          aria-current={l.id===(page||'inicio')?'page':undefined} onClick={()=>{
+            if(l.id==='inicio')reset()
+            close()
+            if((page||'inicio')===l.id) {
+              if(l.id==='servicios')document.getElementById('servicios')?.scrollIntoView()
+              else window.scrollTo({top:0,behavior:reduce()?'instant':'smooth'})
+            }
+          }}>{l.title}</a>)}
+      </nav>
+      <button className="drawer-contact" onClick={()=>contact()}>Contacto <Mail/></button>
+    </div>
+    <div className="preview-print" key={focus.id} aria-hidden="true"><Photo id={focus.image}/><span>{focus.title}</span></div>
+  </>
 }
 function Direction({next=false,change}){
   return <button aria-label={next?'Foto siguiente':'Foto anterior'} className={'direction '+(next?'next':'prev')} onClick={()=>change(next?1:-1)}>
@@ -138,58 +141,71 @@ function Carousel({index,setIndex,expand,paused}){
 }
 function Services({current}){
   return <section id="servicios" className="services">
-    <h2>Trabajemos <em>juntos</em></h2>
-    <div>{services.map(s=><a key={s.id} href={'#'+s.id} aria-current={current===s.id?'page':undefined}>{s.title}</a>)}</div>
+    <Reveal><h2>Trabajemos <em>juntos</em></h2>
+    <div className="paths">{services.map(s=><a key={s.id} href={'#'+s.id} aria-current={current===s.id?'page':undefined}>
+      <span className="peek" aria-hidden="true"><Photo id={s.image} side/></span>
+      <span>{s.title}</span>
+    </a>)}</div></Reveal>
   </section>
 }
-function Details({service,open}){
-  return <section className="details">
-    <h1>{service.title}</h1><p>{service.text}</p>
-    <div className="campaigns">{service.projects.map(p=>
-      <button className="project" key={p.id} onClick={()=>open({type:'project',project:p})}>
-        <div><Photo id={p.id} large priority/></div>
-        <span>{p.brand}<i aria-hidden="true">+</i></span>
-        <small>{p.type}</small>
-      </button>)}</div>
-    <p className="note">Propuestas de ejemplo con marcas ficticias.</p>
-  </section>
+const briefs={
+  Casting:'Hola, Ela. Me gustaría solicitar tu ficha de casting y tus fotos naturales. La sesión sería en…',
+  'Media kit':'Hola, Ela. Me interesa una colaboración en redes y quisiera conocer tu media kit. La campaña es para…',
+  UGC:'Hola, Ela. Quisiera cotizar videos UGC. La cantidad de piezas, los canales y el tiempo de uso serían…'
 }
-function Contact(){
+function Contact({topic}){
   const [label,set]=useState('Copiar correo')
+  const subject=topic||'Colaboración'
+  const href='mailto:'+email+'?subject='+encodeURIComponent(subject+' · Ela Franco')+'&body='+encodeURIComponent(briefs[topic]||'Hola, Ela. Me gustaría proponerte una colaboración para…')
   return <div className="contactBody">
-    <h2>Hablemos</h2>
-    <a href={'mailto:'+email}>{email}</a>
+    <h2>{topic||'Hablemos'}</h2>
+    <a href={href}>{email}</a>
     <button className="pill" onClick={async()=>{try{await navigator.clipboard.writeText(email);set('Correo copiado')}catch{set('Selecciona el correo para copiarlo')}}}>{label}</button>
     <small>Correo de ejemplo para el prototipo</small>
   </div>
 }
 function Modal({content,close,index,setIndex,contact}){
   const dialog=useRef()
-  const p=content.project
-  const move=d=>setIndex(n=>mod(n+d))
+  const {type,list,book}=content
+  const [selected,setSelected]=useState(content.selected)
+  const [leaving,leave]=useState(false)
+  const current=list?selected:index
+  const look=looks.find(l=>l.id===current)
+  const move=d=>{
+    if(list)setSelected(n=>list[(list.indexOf(n)+d+list.length)%list.length])
+    else setIndex(n=>mod(n+d))
+  }
   const swipeEvents=swipe(move)
   useLayoutEffect(()=>{
-    dialog.current.showModal()
+    const node=dialog.current
+    node.showModal()
     document.body.style.overflow='hidden'
-    return ()=>{document.body.style.overflow=''}
+    return ()=>{document.body.style.overflow='';node.close?.()}
   },[])
-  return <dialog className={content.type} ref={dialog} onCancel={close} aria-label={p?p.brand:content.type==='viewer'?'Fotografía ampliada':'Contacto'}
-    onClick={e=>{if(e.target===dialog.current)close()}}
-    onKeyDown={e=>{if(content.type==='viewer'&&e.key.startsWith('Arrow')){if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}}}>
-    <button className="close" aria-label="Cerrar" onClick={close}><svg width="25" height="25" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="1.5"><path d="M3 3L23 23M3 23L23 3"/></svg></button>
-    {content.type==='viewer'?<>
-      <div className="zoom" {...swipeEvents} key={index}><Photo id={index} large priority/></div>
-      <Direction change={move}/><Direction change={move} next/>
-    </>:p?<article>
-      <Photo id={p.id} large/><div><small>{p.brand} · {p.type}</small><h2>{p.caption}</h2><p>{p.body}</p><button className="pill" onClick={contact}>Contacto</button></div>
-    </article>:<Contact/>}
+  useEffect(()=>{
+    if(!leaving)return
+    const id=setTimeout(close,360)
+    return ()=>clearTimeout(id)
+  },[leaving])
+  const dismiss=()=>{if(type==='navigation'&&!reduce())leave(true);else close()}
+  const labels={navigation:'Menú',viewer:'Fotografía ampliada',film:'Video UGC',contactDialog:'Contacto'}
+  return <dialog className={type+(leaving?' leaving':'')} ref={dialog} onCancel={e=>{e.preventDefault();dismiss()}} aria-label={labels[type]}
+    onClick={e=>{if(e.target===dialog.current)dismiss()}}
+    onKeyDown={e=>{if(type==='viewer'){if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}}}>
+    {type!=='navigation'&&<button className="close" aria-label="Cerrar" onClick={dismiss}><svg width="25" height="25" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="1.5"><path d="M3 3L23 23M3 23L23 3"/></svg></button>}
+    {type==='navigation'?<Navigation dismiss={dismiss} reset={()=>setIndex(0)} close={close} contact={contact} page={content.page}/>:type==='viewer'?<>
+      <div className={'zoom'+(book?' zoom-book':'')} {...swipeEvents} key={current}><Photo id={current} large priority/>{book&&<span>{look.title} · {look.category}</span>}</div>
+      {list?.length!==1&&<><Direction change={move}/><Direction change={move} next/></>}
+    </>:type==='film'?<ReelDetail selected={content.selected}/>:<Contact topic={content.topic}/>}
   </dialog>
 }
+const portfolios={'modelaje':Modeling,'ugc':UGC,'creacion-de-contenido':Creative}
 function App(){
   const [page,go]=useState(location.hash.slice(1)),[content,open]=useState(null),[index,setIndex]=useState(0)
   const [version,update]=useState(0)
   const service=services.find(s=>s.id===page)
-  const contact=()=>open({type:'contactDialog'})
+  const contact=topic=>open({type:'contactDialog',topic})
+  const Portfolio=portfolios[page]
   useEffect(()=>{
     loadPhotos().then(()=>update(1)).catch(()=>{})
     const hash=()=>{open(null);go(location.hash.slice(1))}
@@ -201,15 +217,15 @@ function App(){
     if(page==='servicios')document.getElementById('servicios')?.scrollIntoView({behavior:reduce()?'instant':'smooth'})
     else window.scrollTo(0,0)
   },[page])
-  function home(){window.scrollTo({top:0,behavior:'smooth'});setIndex(0)}
+  function home(){window.scrollTo({top:0,behavior:reduce()?'instant':'smooth'});setIndex(0)}
   if(page==='fotos')return <Suspense fallback={<p>Cargando fotos…</p>}><Studio key={version} refresh={()=>update(n=>n+1)}/></Suspense>
   return <>
-    <Header contact={contact} home={home}/>
+    <Header contact={contact} home={home} open={open} page={page}/>
     <main>
-      {service?<Details service={service} open={open} key={page}/>:<Carousel index={index} setIndex={setIndex} expand={()=>open({type:'viewer'})} paused={!!content}/>}
+      {service?<Portfolio open={open} key={page} contact={contact} Photo={Photo}/>:<Carousel index={index} setIndex={setIndex} expand={()=>open({type:'viewer'})} paused={!!content}/>}
       <Services current={page}/>
     </main>
-    <footer><a href="#inicio" onClick={home}>© Ela Franco</a><button onClick={contact}>Contacto <Mail/></button></footer>
+    <footer><a href="#inicio" onClick={home}>© Ela Franco</a><button onClick={()=>contact()}>Contacto <Mail/></button></footer>
     {content&&<Modal key={content.type} content={content} close={()=>open(null)} index={index} setIndex={setIndex} contact={contact}/>}
   </>
 }
