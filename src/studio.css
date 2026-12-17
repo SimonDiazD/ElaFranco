@@ -1,0 +1,11 @@
+.studio{width:min(1100px,90vw);margin:4vw auto}
+.studio h1{font-size:clamp(2.5rem,6vw,5rem);margin:28px 0}
+.studio p{max-width:650px}
+.studio a,.actions button:not(.pill){text-decoration:underline;text-underline-offset:4px}
+.slots,.choices{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:28px 0}
+.studio button img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.slots button[aria-pressed=true]{outline:3px solid;outline-offset:3px;background:var(--pink)}
+.studio label,.actions{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.studio label{background:var(--pink);padding:22px}
+input{max-width:100%;font:inherit}
+@media(max-width:700px){.slots,.choices{grid-template-columns:repeat(3,1fr)}}
